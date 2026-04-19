@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Verification</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-image: url('{{ url_for('static', filename='inp2.jpg') }}');
+            background-size: cover;
+            color: white;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0px 0px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .layout {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        img {
+            border: 3px solid #ffffff;
+            width: 640px;
+            height: 480px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-stop {
+            background-color: #ff3333;
+        }
+
+        .btn-stop:hover {
+            background-color: #cc0000;
+            transform: scale(1.1);
+        }
+
+        .btn-home {
+            background-color: #28a745;
+        }
+
+        .btn-home:hover {
+            background-color: #1e7e34;
+            transform: scale(1.1);
+        }
+
+        /* NEW VOTING STATUS BOX */
+        .status-box {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            box-shadow: 0px 0px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .status-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .status-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #00ff00; /* Green Default */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🆔 <b>Face Verification</b> 🔍</h1>
+
+        <div class="layout">
+            <!-- LEFT SIDE VIDEO STREAM -->
+            <div>
+                <img src="{{ url_for('video_feed') }}" alt="Face Recognition Stream">
+                <br>
+                <a href="{{ url_for('stop_stream') }}" class="btn btn-stop">⛔ Stop Stream</a>
+                <a href="{{ url_for('home') }}" class="btn btn-home">🏠 Return to Home</a>
+            </div>
+
+            <!-- RIGHT SIDE STATUS BOX -->
+            <div class="status-box">
+                <div class="status-title">Voting Status</div>
+                <div id="voteStatus" class="status-text">
+                    Waiting for face...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTO UPDATE VOTING STATUS (READ FROM /status API) -->
+    <script>
+        function updateStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("voteStatus").innerText = data.status;
+                });
+        }
+        setInterval(updateStatus, 800); // Update every 0.8 sec
+    </script>
+</body>
+</html>
